@@ -1,0 +1,50 @@
+#Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+#Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+#Datasets
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+#Trained models
+models/*
+!models/.gitkeep
+
+#Logs and reports
+logs/*
+reports/*
+
+#Jupyter notebooks
+.ipynb_checkpoints/
+
+#Frontend
+node_modules/
+.next/
+dist/
+build/
+
+#Testing
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+#IDE
+.vscode/
+.idea/
+
+#Operating system
+.DS_Store
+Thumbs.db

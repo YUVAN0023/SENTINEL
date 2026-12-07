@@ -1,0 +1,30 @@
+# SENTINEL- Local Dependencies
+
+# DATA PROCESSING-
+numpy
+pandas
+pyarrow
+
+# MACHINE LEARNING INFERENCE-
+scikit-learn 
+xgboost
+joblib
+
+# BACKEND-
+fastapi
+uvicorn
+pydantic
+python-dotenv
+
+# DATABASE-
+sqlalchemy
+
+# NETWORKING-
+requests
+httpx
+websockets
+
+# DEVELOPMENT AND TESTING-
+pytest
+ruff
+psutil
