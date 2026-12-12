@@ -8,6 +8,7 @@ COPY frontend ./frontend
 COPY fraud_detection ./fraud_detection
 COPY rag ./rag
 COPY compliance ./compliance
+COPY ml ./ml
 RUN useradd --create-home --uid 10001 guard
 USER guard
 EXPOSE 8000
