@@ -121,3 +121,41 @@ def test_dashboard_shell():
     assert "THE GUARD" in response.text
     assert client.get("/styles.css").status_code == 200
     assert client.get("/app.js").status_code == 200
+
+
+def test_offline_network_bridge_feature_order_and_signed_log():
+    torch = pytest.importorskip("torch")
+    pd = pytest.importorskip("pandas")
+    from ml.network_inference import GuardNetworkEnsemble
+
+    class MockClassifier:
+        def predict_proba(self, x):
+            return np.tile([0.9, 0.1], (len(x), 1))
+
+    class MockIsolation:
+        def score_samples(self, x):
+            return np.repeat(-0.6, len(x))
+
+    class MockScaler:
+        def transform(self, x):
+            return x
+
+    class MockAE(torch.nn.Module):
+        def forward(self, tensor):
+            return tensor
+
+    ensemble = GuardNetworkEnsemble(
+        feature_names=['a', 'b'], label_names=['BENIGN', 'DDOS'],
+        xgb_model=MockClassifier(), isolation_model=MockIsolation(),
+        autoencoder=MockAE(), autoencoder_scaler=MockScaler(),
+        isolation_threshold=0.5, autoencoder_threshold=0.2)
+    df = pd.DataFrame({'a': [1000.0], 'b': [0.0]})
+    results = ensemble.analyze(df)
+    assert len(results) == 1
+    assert results[0]['autoencoder_error'] == 0.0
+    assert results[0]['isolation_flag']
+    assert not results[0]['autoencoder_flag']
+    with pytest.raises(ValueError):
+        ensemble.analyze(df[['b', 'a']])
+    with pytest.raises(ValueError):
+        ensemble.analyze([[float('nan'), 1]])
