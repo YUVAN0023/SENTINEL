@@ -1,0 +1,79 @@
+from datetime import datetime, timezone
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.main import app
+from fraud_detection.rules import Transaction, assess_transaction
+from ml.risk_engine.fusion import (
+    benign_reference_percentile, tail_evidence, fusion_score,
+    threshold_for_fpr, binary_metrics, risk_index,
+)
+
+
+def transaction(**overrides):
+    data = dict(amount_inr=500, payer_id="payer", payee_id="payee",
+                timestamp=datetime.now(timezone.utc))
+    data.update(overrides)
+    return Transaction(**data)
+
+
+def test_fraud_baseline_is_explainable():
+    safe = assess_transaction(transaction())
+    high = assess_transaction(transaction(amount_inr=150000, transactions_last_10m=12,
+                                          is_new_device=True, is_new_payee=True))
+    assert safe.decision == "MONITOR" and safe.risk_score == 0
+    assert high.decision == "REVIEW" and high.severity == "CRITICAL"
+    assert "HIGH_VELOCITY" in high.reasons
+    assert 0 <= high.risk_score <= 100
+
+
+def test_invalid_transaction_rejected():
+    with pytest.raises(ValueError):
+        assess_transaction(transaction(amount_inr=-1))
+    with pytest.raises(ValueError):
+        assess_transaction(transaction(payee_id="payer"))
+
+
+def test_conservative_threshold_with_ties_and_zero_fpr():
+    benign = np.array([0., 0.1, 0.2, 0.3, 0.3, 0.3, 0.4, 0.5, 0.6, 0.7])
+    for target in (0.0, 0.1, 0.2, 0.5):
+        threshold = threshold_for_fpr(benign, target)
+        assert int((benign > threshold).sum()) <= int(np.floor(len(benign) * target))
+
+
+def test_normalization_and_fusion():
+    percentile = benign_reference_percentile([0.2, 0.3], [0.1, 0.2, 0.3])
+    np.testing.assert_allclose(percentile, [2/3, 1])
+    np.testing.assert_allclose(tail_evidence(percentile), [0, 1])
+    scores = fusion_score([0.8, 0.2], [0.2, 0.8], [0.4, 0.4])
+    np.testing.assert_allclose(scores, [0.75, 0.24])
+    with pytest.raises(ValueError):
+        fusion_score([0.1], [0.2, 0.3], [0.4])
+
+
+def test_binary_metrics_and_risk_mapping():
+    metrics = binary_metrics([0, 0, 1, 1], [0, 1, 1, 0])
+    assert metrics.false_positive == metrics.false_negative == 1
+    assert metrics.recall == metrics.false_positive_rate == 0.5
+    scores = risk_index([0, 0.2, 0.5, 0.8, 1], 0.2, 0.8)
+    assert scores[0] == 0 and scores[-1] == 100
+    assert np.isclose(scores[1], 24) and np.isclose(scores[3], 74)
+
+
+def test_api_health_and_readiness():
+    client = TestClient(app)
+    assert client.get("/health").json()["status"] == "ok"
+    assert client.get("/readiness").json()["production_ready"] is False
+
+
+def test_api_fraud_assessment_validation():
+    client = TestClient(app)
+    data = dict(amount_inr=100000, payer_id="A", payee_id="B",
+                timestamp="2026-12-12T12:00:00+05:30", transactions_last_10m=12)
+    response = client.post("/api/v1/fraud/assess", json=data)
+    assert response.status_code == 200
+    assert "HIGH_VELOCITY" in response.json()["reasons"]
+    data["timestamp"] = "2026-12-12T12:00:00"
+    assert client.post("/api/v1/fraud/assess", json=data).status_code == 422
