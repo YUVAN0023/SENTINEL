@@ -113,6 +113,10 @@ def incident_draft(request: IncidentRequest):
     ))
 
 
+from backend.services.network_service import router as network_router
+app.include_router(network_router)
+
+
 # Development-only SPA shell. Register all API routes before this fallback.
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
