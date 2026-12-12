@@ -111,3 +111,12 @@ def incident_draft(request: IncidentRequest):
         evidence=tuple(request.evidence),
         affected_systems=tuple(request.affected_systems),
     ))
+
+
+# Development-only SPA shell. Register all API routes before this fallback.
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="dashboard")
