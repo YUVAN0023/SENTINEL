@@ -77,3 +77,38 @@ def test_api_fraud_assessment_validation():
     assert "HIGH_VELOCITY" in response.json()["reasons"]
     data["timestamp"] = "2026-12-12T12:00:00"
     assert client.post("/api/v1/fraud/assess", json=data).status_code == 422
+
+
+def test_knowledge_retrieval_sources():
+    from rag.retrieval import retrieve
+    hits = retrieve("RBI digital payment controls", top_k=3)
+    assert hits and hits[0].source_url.startswith("https://")
+    assert any("rbi" in hit.publisher.lower() for hit in hits)
+    assert retrieve("unfindablexxyz") == []
+    with pytest.raises(ValueError):
+        retrieve(" ")
+
+
+def test_incident_draft_requires_human_review():
+    from compliance.reporting import Incident, draft_incident_report
+    report = draft_incident_report(Incident(
+        title="Suspicious login surge", observed_at=datetime.now(timezone.utc),
+        summary="Investigating repeated authentication attempts.",
+        evidence=("Firewall alert A", "Event B")))
+    assert report["status"] == "DRAFT_REQUIRES_HUMAN_REVIEW"
+    assert report["reportability_assessment"] == "NOT_DETERMINED"
+    with pytest.raises(ValueError):
+        draft_incident_report(Incident("Bad", datetime(2026, 12, 12), "text", ()))
+
+
+def test_intelligence_and_incident_api():
+    client = TestClient(app)
+    retrieval = client.post("/api/v1/intelligence/search", json={"query": "CERT-In cyber incident", "top_k": 3})
+    assert retrieval.status_code == 200
+    assert retrieval.json()["results"]
+    assert client.post("/api/v1/intelligence/search", json={"query": ""}).status_code == 422
+    report = client.post("/api/v1/incidents/draft", json={
+        "title": "Network alert", "observed_at": "2026-12-12T18:00:00+05:30",
+        "summary": "Unusual ingress", "evidence": ["Example event"]})
+    assert report.status_code == 200
+    assert report.json()["reportability_assessment"] == "NOT_DETERMINED"
