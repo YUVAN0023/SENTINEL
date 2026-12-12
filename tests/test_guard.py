@@ -159,3 +159,38 @@ def test_offline_network_bridge_feature_order_and_signed_log():
         ensemble.analyze(df[['b', 'a']])
     with pytest.raises(ValueError):
         ensemble.analyze([[float('nan'), 1]])
+
+
+def test_network_endpoint_unconfigured(monkeypatch):
+    monkeypatch.delenv("GUARD_DEMO_API_KEY", raising=False)
+    monkeypatch.delenv("GUARD_MODEL_ROOT", raising=False)
+    client = TestClient(app)
+    resp = client.post("/api/v1/network/analyze", json={"flows": [{"x": 0.0}]})
+    assert resp.status_code == 503
+
+
+def test_network_endpoint_rejects_bad_key(monkeypatch, tmp_path):
+    monkeypatch.setenv("GUARD_DEMO_API_KEY", "long-development-only-secret")
+    monkeypatch.setenv("GUARD_MODEL_ROOT", str(tmp_path))
+    client = TestClient(app)
+    resp = client.post("/api/v1/network/analyze", json={"flows": [{"x": 0.0}]}, headers={"X-Guard-Demo-Key": "invalid"})
+    assert resp.status_code == 401
+
+
+def test_network_endpoint_rejects_bad_feature_schema(monkeypatch, tmp_path):
+    from backend.services import network_service
+
+    class MockEngine:
+        feature_names = ["a", "b"]
+        def analyze(self, matrix):
+            return [{"predicted_class": "BENIGN"}]
+
+    monkeypatch.setenv("GUARD_DEMO_API_KEY", "long-development-only-secret")
+    monkeypatch.setenv("GUARD_MODEL_ROOT", str(tmp_path))
+    monkeypatch.setattr(network_service, "_ensemble_for", lambda _: MockEngine())
+    client = TestClient(app)
+    response = client.post("/api/v1/network/analyze", json={"flows": [{"a": 0.0}]}, headers={"X-Guard-Demo-Key": "long-development-only-secret"})
+    assert response.status_code == 422
+    valid = client.post("/api/v1/network/analyze", json={"flows": [{"a": 0.0, "b": 1.0}]}, headers={"X-Guard-Demo-Key": "long-development-only-secret"})
+    assert valid.status_code == 200
+    assert valid.json()["model_status"] == "research_only"
