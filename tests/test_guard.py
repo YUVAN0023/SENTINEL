@@ -112,3 +112,12 @@ def test_intelligence_and_incident_api():
         "summary": "Unusual ingress", "evidence": ["Example event"]})
     assert report.status_code == 200
     assert report.json()["reportability_assessment"] == "NOT_DETERMINED"
+
+
+def test_dashboard_shell():
+    client = TestClient(app)
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "THE GUARD" in response.text
+    assert client.get("/styles.css").status_code == 200
+    assert client.get("/app.js").status_code == 200
