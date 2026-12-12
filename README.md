@@ -17,6 +17,31 @@ THE GUARD is an India-focused, independent AI/ML cybersecurity research and engi
 - **Phase 2F — Hybrid risk engine:** **In progress.** Integration, score alignment, calibration and audit. The independent test partition is reserved for Phase 2G.
 - **Phase 2G — Independent evaluation:** Planned, including held-out testing and broader generalization checks.
 
+## Runnable research prototype
+
+The repository now contains a **local-only demonstration** of:
+- A FastAPI backend (`backend/main.py`) and responsive dashboard (`frontend/`).
+- A transparent, uncalibrated Indian-payment fraud **rules baseline**; this is not a trained UPI fraud model.
+- A small source-backed intelligence catalog (CERT-In, RBI and MITRE), with links to original publishers; it is not a full RAG system.
+- An incident report **draft** tool for human review; it does not submit reports or determine reporting obligations.
+- Offline model inference adapter (`ml/network_inference.py`) for the saved XGBoost, Isolation Forest and PyTorch autoencoder artifacts. Actual Colab checkpoint and validation-row reproduction still require verification.
+- Risk fusion utilities, multiclass XGBoost TreeSHAP margin attribution utilities, and a leakage audit scaffold.
+- An optional development-only network inference API route gated on a demo key and trusted model artifacts. By default, the route is unavailable.
+- Automated tests via GitHub Actions, with heavier ML tests skipped when optional packages are absent.
+
+### Quick start
+
+```bash
+python -m pip install -r requirements-api.txt
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) for the browser dashboard and [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for API documentation.
+
+Run tests with `python -m pytest -q tests/` after installing development dependencies. See [deployment notes](docs/deployment.md) and [development notes](docs/development.md).
+
+**Do not deploy this unauthenticated research dashboard publicly** or use its rules output for real payments, customer enforcement or incident filing.
+
 ## Planned platform components
 
 - Hybrid ML intrusion detection and anomaly scoring
