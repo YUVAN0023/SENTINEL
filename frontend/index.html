@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090f1b">
+  <meta name="description" content="THE GUARD research dashboard for fraud screening and cybersecurity intelligence">
+  <title>THE GUARD — Cyber Defense Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Navigation">
+      <a class="brand" href="/" aria-label="THE GUARD home"><span class="brand-icon">◆</span><span>THE <strong>GUARD</strong><small>DEFENSE LAB / 0.1</small></span></a>
+      <p class="nav-caption">WORKSPACE</p>
+      <a class="nav-item active" href="#overview">▦ <span>Overview</span></a>
+      <a class="nav-item" href="#fraud">◇ <span>Fraud screening</span></a>
+      <a class="nav-item" href="#intelligence">⌕ <span>Intelligence</span></a>
+      <a class="nav-item" href="#incident">▤ <span>Incident drafts</span></a>
+      <div class="side-note"><span class="dot amber"></span><div><strong>Research preview</strong><small>Network ML inference is not deployed. Results are not enforcement decisions.</small></div></div>
+      <div class="side-bottom">BUILT FOR INDIAN CYBER DEFENSE RESEARCH</div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="breadcrumbs">THE GUARD <span>/</span> SECURITY OPERATIONS</div><span id="api-status" class="status-pill">● Checking API…</span></header>
+      <div class="content">
+        <section id="overview" class="intro"><p class="eyebrow">RESEARCH COMMAND CENTER</p><h1>Threat intelligence,<br><em>without the noise.</em></h1><p>An explainable prototype for network-security research, India-focused source discovery, and fraud-screening demonstrations.</p></section>
+        <section class="metric-grid" aria-label="Platform status">
+          <article class="metric"><div class="metric-top">SYSTEM STATUS <span>↗</span></div><strong id="health-metric">Checking</strong><small>API connectivity</small></article>
+          <article class="metric"><div class="metric-top">NETWORK ML <span>◎</span></div><strong id="ml-metric">Not deployed</strong><small>Colab artifacts pending integration</small></article>
+          <article class="metric"><div class="metric-top">FRAUD ENGINE <span>◇</span></div><strong>Rules baseline</strong><small>Research use only · Not calibrated</small></article>
+          <article class="metric"><div class="metric-top">INTELLIGENCE <span>⌕</span></div><strong>Source-backed</strong><small>Official reference catalog</small></article>
+        </section>
+        <section class="work-grid">
+          <article id="fraud" class="panel"><div class="panel-heading"><div><p class="eyebrow">MODULE 01 / PAYMENT INTELLIGENCE</p><h2>UPI fraud screening <span class="tag">RULES ONLY</span></h2></div></div><p class="sub">Evaluate synthetic transaction signals. No actual payment is processed or blocked.</p>
+            <form id="fraud-form" class="form-grid">
+              <label>Amount (₹)<input name="amount_inr" type="number" step="0.01" min="0.01" max="10000000" required value="65000"></label>
+              <label>Transactions / 10 min<input name="transactions_last_10m" type="number" min="0" required value="6"></label>
+              <label>Payer reference<input name="payer_id" maxlength="128" required value="demo-payer"></label>
+              <label>Payee reference<input name="payee_id" maxlength="128" required value="demo-payee"></label>
+              <label>Account age (days)<input name="account_age_days" type="number" min="0" required value="30"></label>
+              <fieldset><legend>Behavior signals</legend><label class="check"><input type="checkbox" name="is_new_payee" checked> New payee</label><label class="check"><input type="checkbox" name="is_new_device"> New device</label><label class="check"><input type="checkbox" name="device_location_changed"> Location change</label></fieldset>
+              <button class="primary" type="submit">Assess transaction <span>→</span></button>
+            </form>
+            <div id="fraud-result" class="result" role="status" aria-live="polite">Submit the synthetic example to see a transparent assessment.</div>
+          </article>
+          <div class="side-stack">
+            <article id="intelligence" class="panel"><p class="eyebrow">MODULE 02 / EVIDENCE</p><h2>Threat intelligence</h2><p class="sub">Find relevant official sources. Open source documents before drawing compliance conclusions.</p><form id="intelligence-form" class="inline-form"><label class="sr-only" for="intel-query">Search sources</label><input id="intel-query" name="query" required minlength="1" maxlength="500" placeholder="e.g. RBI payment security"><button class="secondary">Search</button></form><div id="intel-results" class="result" aria-live="polite">CERT-In · RBI · MITRE ATT&CK</div></article>
+            <article id="incident" class="panel"><p class="eyebrow">MODULE 03 / RESPONSE</p><h2>Incident draft</h2><p class="sub">Create a preliminary incident record for human review. Not a CERT-In submission.</p><form id="incident-form" class="mini-form"><label>Incident title<input name="title" required maxlength="200" value="Suspicious login activity"></label><label>Summary<textarea name="summary" required maxlength="5000" rows="3">Multiple authentication alerts observed during analysis.</textarea></label><button class="secondary" type="submit">Generate review draft →</button></form><div id="incident-result" class="result" role="status" aria-live="polite">No draft generated yet.</div></article>
+          </div>
+        </section>
+        <footer>THE GUARD / Independent educational research · Not certified by CERT-In, RBI or NPCI · Model predictions are not operationally validated.</footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
