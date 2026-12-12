@@ -1,0 +1,34 @@
+[
+  {
+    "source_id": "cert-in-70b-2022",
+    "title": "CERT-In Directions under Section 70B (2022)",
+    "publisher": "Indian Computer Emergency Response Team (CERT-In)",
+    "source_url": "https://www.cert-in.org.in/Directions70B.jsp",
+    "summary": "Official directions and FAQs about cybersecurity incident reporting, prevention, response and recordkeeping. Organizations must examine the applicable reportable incidents, deadlines and any updated directions on the official website.",
+    "reviewed_on": "2026-12-12"
+  },
+  {
+    "source_id": "rbi-dpsc-commercial-banks-2026",
+    "title": "RBI Commercial Banks Digital Payment Security Controls Directions 2026",
+    "publisher": "Reserve Bank of India (RBI)",
+    "source_url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+    "summary": "Official digital payment security controls applicable to designated commercial banks, addressing governance, secure digital payment products, authentication, operational safeguards, and payment risks. Scope depends on entity and current RBI directions.",
+    "reviewed_on": "2026-12-12"
+  },
+  {
+    "source_id": "rbi-psos-cyber-resilience-2026",
+    "title": "RBI Non-bank Payment System Operators Cyber Resilience and Digital Payment Security Controls",
+    "publisher": "Reserve Bank of India (RBI)",
+    "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?id=13751",
+    "summary": "Official consolidated cyber resilience and digital payment security controls for applicable non-bank payment system operators. Applicability, effective dates and amendments must be checked against the current source.",
+    "reviewed_on": "2026-12-12"
+  },
+  {
+    "source_id": "mitre-attack-enterprise",
+    "title": "MITRE ATT&CK Enterprise Matrix",
+    "publisher": "MITRE",
+    "source_url": "https://attack.mitre.org/matrices/enterprise/",
+    "summary": "Knowledge base of adversary tactics and techniques. Use for analyst research and evidence-backed technique mapping; network traffic class labels alone do not establish an ATT&CK technique.",
+    "reviewed_on": "2026-12-12"
+  }
+]
