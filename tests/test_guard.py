@@ -210,3 +210,18 @@ def test_tree_attribution_additivity_with_synthetic_data():
     assert all(np.isfinite(item['predicted_class_margin']) for item in explanations)
     with pytest.raises(ValueError):
         explain_xgboost(model, x[:2], names[::-1], ['BENIGN'], top_k=0)
+
+
+def test_dataset_audit_detects_leakage_without_reading_real_test():
+    pd = pytest.importorskip("pandas")
+    from ml.evaluation.audit import audit_splits, binary_detection_summary
+    train = pd.DataFrame({"f1": [1.0, 2.0], "f2": [1.0, 2.0], "Label": ["BENIGN", "DDOS"]})
+    val = pd.DataFrame({"f1": [3.0], "f2": [3.0], "Label": ["DDOS"]})
+    audit = audit_splits({"train": train, "validation": val}, ["f1", "f2"])
+    assert audit.pairwise_duplicate_fingerprints["train__validation"] == 0
+    val.loc[0, "f1"] = 2.0
+    val.loc[0, "f2"] = 2.0
+    leaked = audit_splits({"train": train, "validation": val}, ["f1", "f2"])
+    assert leaked.pairwise_duplicate_fingerprints["train__validation"] == 1
+    summary = binary_detection_summary(["BENIGN", "DDOS"], ["DDOS", "BENIGN"])
+    assert summary["false_positives"] == summary["false_negatives"] == 1
