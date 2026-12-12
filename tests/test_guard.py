@@ -194,3 +194,19 @@ def test_network_endpoint_rejects_bad_feature_schema(monkeypatch, tmp_path):
     valid = client.post("/api/v1/network/analyze", json={"flows": [{"a": 0.0, "b": 1.0}]}, headers={"X-Guard-Demo-Key": "long-development-only-secret"})
     assert valid.status_code == 200
     assert valid.json()["model_status"] == "research_only"
+
+def test_tree_attribution_additivity_with_synthetic_data():
+    xgb = pytest.importorskip("xgboost")
+    from ml.explainability.attributions import explain_xgboost
+    rng = np.random.default_rng(42)
+    x = rng.normal(size=(160, 3)).astype(np.float32)
+    y = np.digitize(x[:, 0] + 0.5 * x[:, 1], [-0.4, 0.4]).astype(np.int32)
+    model = xgb.XGBClassifier(n_estimators=6, max_depth=2, n_jobs=1, random_state=42)
+    model.fit(x, y)
+    names = ['bytes', 'duration', 'packets']
+    explanations = explain_xgboost(model, x[:5], names, ['BENIGN', 'DDOS', 'PORT_SCAN'], top_k=2)
+    assert len(explanations) == 5
+    assert all(len(item['contributions']) == 2 for item in explanations)
+    assert all(np.isfinite(item['predicted_class_margin']) for item in explanations)
+    with pytest.raises(ValueError):
+        explain_xgboost(model, x[:2], names[::-1], ['BENIGN'], top_k=0)
