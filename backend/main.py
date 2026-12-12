@@ -70,3 +70,44 @@ def fraud_assess(request: TransactionRequest):
         reasons=list(decision.reasons),
         model_type=decision.model_type,
     )
+
+
+class IntelligenceQuery(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+    top_k: int = Field(default=3, ge=1, le=10)
+
+
+@app.post("/api/v1/intelligence/search")
+def intelligence_search(request: IntelligenceQuery):
+    from rag.retrieval import retrieve
+    return {
+        "query": request.query,
+        "results": [hit.__dict__ for hit in retrieve(request.query, request.top_k)],
+        "warning": "Source summaries only. Check original official documents and applicability.",
+    }
+
+
+class IncidentRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    observed_at: datetime
+    summary: str = Field(min_length=1, max_length=5000)
+    evidence: list[str] = Field(default_factory=list, max_length=50)
+    affected_systems: list[str] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="after")
+    def validate_observed_at(self):
+        if self.observed_at.tzinfo is None:
+            raise ValueError("observed_at must include timezone")
+        return self
+
+
+@app.post("/api/v1/incidents/draft")
+def incident_draft(request: IncidentRequest):
+    from compliance.reporting import Incident, draft_incident_report
+    return draft_incident_report(Incident(
+        title=request.title,
+        observed_at=request.observed_at,
+        summary=request.summary,
+        evidence=tuple(request.evidence),
+        affected_systems=tuple(request.affected_systems),
+    ))
