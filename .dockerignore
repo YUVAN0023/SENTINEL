@@ -1,0 +1,16 @@
+.git
+.env*
+!.env.example
+__pycache__
+*.py[cod]
+.venv
+venv
+models/
+data/
+reports/
+plots/
+metrics/
+checkpoints/
+notebooks/
+tests/
+*.ipynb
